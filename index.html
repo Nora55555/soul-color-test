@@ -1,0 +1,990 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>灵魂颜色测试</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:-apple-system,"PingFang SC","Noto Sans SC",sans-serif;background:#faf8f5;min-height:100vh;display:flex;justify-content:center;overflow-x:hidden}
+.c{width:100%;max-width:420px;min-height:100vh;background:#faf8f5}
+
+/* --- screens --- */
+.sc{display:none;width:100%;min-height:100vh;padding:24px 20px;flex-direction:column;align-items:center}
+.sc.active{display:flex}
+.scc{justify-content:center}
+
+/* ===== BLOCK THEMES via body class ===== */
+body.b0{background:#fdf6f0}
+body.b1{background:#f0f2fa}
+body.b2{background:#f0f6f2}
+body.b3{background:#faf0f6}
+
+body.b0 .c{background:transparent}
+body.b1 .c{background:transparent}
+body.b2 .c{background:transparent}
+body.b3 .c{background:transparent}
+
+/* block labels */
+.blabel{
+  position:fixed;top:0;left:0;right:0;z-index:10;text-align:center;
+  padding:10px 0 8px;font-size:11px;letter-spacing:3px;color:#b0aba6;
+  pointer-events:none;background:rgba(250,248,245,.85);backdrop-filter:blur(6px)
+}
+body.b0 .blabel{background:rgba(253,246,240,.85)}
+body.b1 .blabel{background:rgba(240,242,250,.85)}
+body.b2 .blabel{background:rgba(240,246,242,.85)}
+body.b3 .blabel{background:rgba(250,240,246,.85)}
+
+/* ===== LANDING ===== */
+#ld{
+  background:linear-gradient(135deg,#fdf6f0,#f0e6ff,#e6f0fa);
+  text-align:center;gap:12px;padding:48px 24px
+}
+#ld .ic{font-size:54px;margin-bottom:4px}
+#ld h1{font-size:34px;font-weight:700;color:#2d2a24;letter-spacing:3px}
+#ld .sub{font-size:14.5px;color:#8a8580;line-height:1.6;max-width:280px}
+#ld .bdg{
+  display:inline-block;background:rgba(255,255,255,.6);backdrop-filter:blur(4px);
+  padding:4px 14px;border-radius:20px;font-size:12px;color:#6b6560;margin-top:4px
+}
+#ld .bdg2{
+  display:inline-block;background:rgba(255,255,255,.4);backdrop-filter:blur(4px);
+  padding:3px 10px;border-radius:12px;font-size:11px;color:#8a8580;margin-top:2px
+}
+.bs{
+  margin-top:18px;background:#2d2a24;color:#fff;border:none;border-radius:40px;
+  padding:16px 48px;font-size:17px;font-weight:600;cursor:pointer;
+  transition:transform .2s;box-shadow:0 4px 14px rgba(45,42,36,.15);letter-spacing:1px
+}
+.bs:active{transform:scale(0.96)}
+
+/* ===== QUIZ ===== */
+#qz{padding:54px 20px 20px;justify-content:flex-start;transition:background .3s}
+.pw{width:100%;margin-bottom:16px}
+.blkname{font-size:13px;color:#888;margin-bottom:2px;text-align:center;letter-spacing:1px}
+.ptxt{font-size:11.5px;color:#a09b96;margin-bottom:6px;text-align:center}
+.pb{width:100%;height:3px;background:rgba(0,0,0,.07);border-radius:3px;overflow:hidden}
+.pf{height:100%;border-radius:3px;transition:width .35s ease;width:0%}
+body.b0 .pf{background:linear-gradient(90deg,#f0a878,#e8855c)}
+body.b1 .pf{background:linear-gradient(90deg,#8898c8,#6878b0)}
+body.b2 .pf{background:linear-gradient(90deg,#88b878,#68a078)}
+body.b3 .pf{background:linear-gradient(90deg,#d090b8,#c080b8)}
+.qn{font-size:11px;color:#a09b96;margin-bottom:6px;letter-spacing:1px}
+.qt{font-size:17px;font-weight:600;color:#2d2a24;line-height:1.5;margin-bottom:20px;min-height:50px}
+.opts{display:flex;flex-direction:column;gap:9px;width:100%}
+.opt{
+  background:#fff;border:1.5px solid #eeeae6;border-radius:14px;padding:14px 16px;
+  font-size:14px;color:#3d3a35;line-height:1.5;cursor:pointer;transition:all .15s;
+  text-align:left;-webkit-tap-highlight-color:transparent
+}
+.opt:active{background:#f5f0ec;transform:scale(0.98)}
+body.b0 .opt.selected{background:#fdf0e8;border-color:#e8a878}
+body.b1 .opt.selected{background:#eef0fa;border-color:#8898c8}
+body.b2 .opt.selected{background:#e8f4ec;border-color:#88b878}
+body.b3 .opt.selected{background:#f8eaf4;border-color:#d090b8}
+
+/* ===== LOADING ===== */
+#ldg{background:linear-gradient(135deg,#fdf6f0,#f0e6ff);text-align:center;gap:14px}
+.sp{width:36px;height:36px;border:3px solid #e8e4e0;border-top-color:#b8a0d8;border-radius:50%;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+#ldg p{font-size:14.5px;color:#8a8580}
+
+/* ===== RESULT ===== */
+#res{padding:20px 16px 28px;justify-content:flex-start;gap:14px}
+
+.rlb{font-size:11px;color:#a09b96;letter-spacing:3px}
+
+.maincard{
+  width:100%;border-radius:20px;padding:32px 16px 24px;text-align:center;
+  position:relative;overflow:hidden;box-shadow:0 4px 24px rgba(0,0,0,.08)
+}
+.maincard .cn{font-size:32px;font-weight:700;color:#fff;position:relative;z-index:1;text-shadow:0 2px 10px rgba(0,0,0,.15);letter-spacing:4px}
+.maincard .ch{font-size:12px;color:rgba(255,255,255,.55);position:relative;z-index:1;margin-top:5px;font-family:'SF Mono',monospace;letter-spacing:1px}
+.maincard .ct{font-size:13.5px;color:rgba(255,255,255,.85);position:relative;z-index:1;margin-top:10px;line-height:1.5;font-weight:500}
+.maincard .csk{font-size:12px;color:rgba(255,255,255,.65);position:relative;z-index:1;margin-top:10px;}
+.maincard .csk span{display:inline-block;background:rgba(255,255,255,.15);padding:2px 10px;border-radius:12px}
+.maincard .cmt{font-size:11.5px;color:rgba(255,255,255,.45);position:relative;z-index:1;margin-top:8px}
+
+/* radar + formula row */
+.rfrow{display:flex;gap:12px;width:100%;align-items:stretch}
+.radarwrap{flex:1;background:#fff;border-radius:16px;padding:10px;box-shadow:0 2px 12px rgba(0,0,0,.04);display:flex;flex-direction:column;align-items:center}
+.radarwrap .rlb2{font-size:10px;color:#a09b96;letter-spacing:2px;margin-bottom:2px}
+#rcv{width:100%;max-width:150px;height:auto;aspect-ratio:1/1}
+
+.formulawrap{flex:1;background:#fff;border-radius:16px;padding:14px 12px;box-shadow:0 2px 12px rgba(0,0,0,.04);display:flex;flex-direction:column;justify-content:center}
+.formulawrap .rlb2{font-size:10px;color:#a09b96;letter-spacing:2px;margin-bottom:8px;text-align:center}
+.fbar{display:flex;flex-direction:column;gap:4px}
+.frow{display:flex;align-items:center;gap:6px;font-size:11px}
+.frow .flbl{width:28px;text-align:right;color:#888}
+.frow .fbarwrap{flex:1;height:8px;background:#f0eee8;border-radius:4px;overflow:hidden}
+.frow .fbarfill{height:100%;border-radius:4px;transition:width .6s ease}
+.frow .fpct{width:30px;text-align:left;font-size:10px;color:#a09b96;font-family:monospace}
+
+.sec{width:100%;text-align:left}
+.sec h3{font-size:14px;font-weight:600;color:#2d2a24;margin-bottom:4px}
+.sec p{font-size:13.5px;color:#4d4944;line-height:1.8;margin-bottom:2px}
+.skt{
+  display:inline-block;background:linear-gradient(135deg,#f0e8ff,#fdf6f0);
+  padding:5px 12px;border-radius:16px;font-size:12.5px;color:#5d4a7a;font-weight:500;margin-top:2px
+}
+.rq{background:#f5f2ee;border-radius:14px;padding:14px 16px;font-size:13px;color:#5d5954;line-height:1.7;width:100%}
+.bg{display:flex;gap:10px;width:100%;margin-top:2px}
+.bs2{
+  flex:1;background:#fff;border:1.5px solid #ddd8d2;border-radius:40px;padding:12px 0;
+  font-size:14px;color:#3d3a35;cursor:pointer;text-align:center;font-weight:500;transition:background .2s
+}
+.bs2:active{background:#f5f0ec}
+.bp{
+  flex:1;background:#2d2a24;color:#fff;border:none;border-radius:40px;padding:12px 0;
+  font-size:14px;font-weight:600;cursor:pointer;text-align:center;transition:background .2s
+}
+.bp:active{background:#1a1815}
+.stip{font-size:11px;color:#a09b96;text-align:center;margin-top:2px}
+
+.card-bg-0{background:linear-gradient(135deg,#E8855C,rgb(245,169,122))}
+.card-bg-1{background:linear-gradient(135deg,#D890A0,rgb(232,176,192))}
+.card-bg-2{background:linear-gradient(135deg,#E8A060,rgb(236,192,144))}
+.card-bg-3{background:linear-gradient(135deg,#D4A06A,rgb(220,184,144))}
+.card-bg-4{background:linear-gradient(135deg,#D4A050,rgb(224,192,128))}
+.card-bg-5{background:linear-gradient(135deg,#B8C868,rgb(200,216,144))}
+.card-bg-6{background:linear-gradient(135deg,#88B878,rgb(160,200,144))}
+.card-bg-7{background:linear-gradient(135deg,#78B0A0,rgb(144,200,176))}
+.card-bg-8{background:linear-gradient(135deg,#7888B8,rgb(144,160,200))}
+.card-bg-9{background:linear-gradient(135deg,#6878B0,rgb(128,144,192))}
+.card-bg-10{background:linear-gradient(135deg,#9890C8,rgb(176,168,216))}
+.card-bg-11{background:linear-gradient(135deg,#C080B8,rgb(208,160,200))}
+
+/* bar colors for formula */
+.bc0{background:#e8855c} .bc1{background:#d4a050} .bc2{background:#88b878}
+.bc3{background:#7888b8} .bc4{background:#9890c8}
+
+/* ===== MODAL ===== */
+.mo{display:none;position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,.5);z-index:200;justify-content:center;align-items:center;padding:16px;backdrop-filter:blur(4px)}
+.mo.active{display:flex}
+.mb{background:#fff;border-radius:20px;padding:12px;max-width:420px;width:100%;text-align:center;box-shadow:0 8px 40px rgba(0,0,0,.15);animation:mi .3s ease}
+@keyframes mi{from{opacity:0;transform:scale(0.9) translateY(10px)}to{opacity:1;transform:scale(1) translateY(0)}}
+.mb img{width:100%;border-radius:12px;display:block}
+.mbg{display:flex;gap:8px;margin-top:14px}
+.mbg button{flex:1;border-radius:40px;padding:11px 0;font-size:14px;font-weight:500;cursor:pointer;text-align:center;border:none;transition:background .2s}
+.mbg .mdl{background:#2d2a24;color:#fff;font-weight:600}
+.mbg .mdl:active{background:#1a1815}
+.mbg .mcl{background:#f5f2ee;color:#3d3a35}
+.mbg .mcl:active{background:#e8e4e0}
+.mh{font-size:11.5px;color:#a09b96;text-align:center;margin-top:8px}
+</style>
+</head>
+<body>
+<div class="c">
+
+<div id="ld" class="sc scc active">
+  <div class="ic">🎨</div>
+  <h1>灵魂颜色测试</h1>
+  <p class="sub">40道趣味探索题 · 4个维度<br>找到专属于你的灵魂颜色</p>
+  <span class="bdg">已有 6,842 人完成探索</span>
+  <span class="bdg2">约 8 分钟</span>
+  <button class="bs" onclick="st()">开始探索</button>
+</div>
+
+<div id="qz" class="sc">
+  <div class="blabel" id="blkLabel"></div>
+  <div class="pw">
+    <div class="blkname" id="blkName"></div>
+    <div class="ptxt" id="pt">1 / 40</div>
+    <div class="pb"><div class="pf" id="pf"></div></div>
+  </div>
+  <div class="qn" id="qn">第 1 题</div>
+  <div class="qt" id="qt"></div>
+  <div class="opts" id="opts"></div>
+</div>
+
+<div id="ldg" class="sc scc">
+  <div class="sp"></div>
+  <p>正在调制属于你的颜色...</p>
+</div>
+
+<div id="res" class="sc">
+  <div class="rlb">你的灵魂档案</div>
+  <div class="maincard" id="mc">
+    <div class="cn" id="rn"></div>
+    <div class="ch" id="rh"></div>
+    <div class="ct" id="rt"></div>
+    <div class="csk" id="rsk"></div>
+    <div class="cmt" id="rmt"></div>
+  </div>
+
+  <div class="rfrow">
+    <div class="radarwrap">
+      <div class="rlb2">能量分布</div>
+      <canvas id="rcv"></canvas>
+    </div>
+    <div class="formulawrap">
+      <div class="rlb2">能量配方</div>
+      <div class="fbar" id="fbar"></div>
+    </div>
+  </div>
+
+  <div class="sec">
+    <p id="rd"></p>
+  </div>
+  <div class="rq" id="rq"></div>
+
+  <div class="bg">
+    <button class="bs2" id="sbtn" onclick="sv()">保存卡片</button>
+    <button class="bp" onclick="rst()">再测一次</button>
+  </div>
+  <div class="stip" id="stip">截图分享到小红书，看看朋友的灵魂颜色</div>
+
+  <canvas id="cv" style="display:none;"></canvas>
+
+  <!-- Modal -->
+  <div class="mo" id="mo">
+    <div class="mb">
+      <img id="moImg" alt="灵魂颜色卡片">
+      <div class="mbg">
+        <button class="mdl" onclick="dlC()">下载图片</button>
+        <button class="mcl" onclick="clMo()">关闭</button>
+      </div>
+      <div class="mh" id="moH" style="display:none">长按上方图片保存到手机</div>
+    </div>
+  </div>
+
+</div>
+
+</div>
+
+<script>
+// ==================== 40 QUESTIONS - 4 BLOCKS ====================
+const BLOCKS = [
+  {
+    name:'场景切片', label:'LIFESTYLE', cls:'b0',
+    qs:[
+      {t:'周末的午后，阳光透过窗帘洒在地板上，这时候你更想做什么？',o:[
+        {t:'约朋友去一家新开的咖啡馆探店',s:{p:3,w:1}},
+        {t:'窝在沙发里看完一部收藏已久的电影',s:{c:3,e:1}},
+        {t:'去公园走走，晒晒太阳拍拍照',s:{e:3,w:1}},
+        {t:'一个人去逛逛展或者翻翻书店',s:{m:3,c:1}}
+      ]},
+      {t:'一群人在热闘聊天，你通常会选择站在哪个位置？',o:[
+        {t:'人群的中心，聊到嗨处手舞足蹈',s:{p:3,w:1}},
+        {t:'外围一点，先观察再决定要不要加入',s:{c:3,m:1}},
+        {t:'随意走动，哪边有趣就去哪边',s:{m:3,p:1}},
+        {t:'靠近说话最少的人，怕TA被冷落',s:{w:3,e:1}}
+      ]},
+      {t:'你的手机相册里最多的是什么类型的照片？',o:[
+        {t:'和朋友出去玩的合照瞬间',s:{p:3,w:1}},
+        {t:'风景、天空、光影的随手拍',s:{c:3,e:1}},
+        {t:'各种奇奇怪怪的有趣角落',s:{m:3,p:1}},
+        {t:'食物、咖啡、日常的小确幸',s:{e:3,w:1}}
+      ]},
+      {t:'如果给你一整天完全自由、没有任何打扰，你会把这天过成什么样？',o:[
+        {t:'约上朋友从早嗨到晚',s:{p:4}},
+        {t:'按自己的节奏看书听歌做喜欢的事',s:{c:2,e:2}},
+        {t:'漫无目的地出门探索未知的地方',s:{m:3,p:1}},
+        {t:'用心做一顿好吃的，慢慢享受',s:{w:3,e:1}}
+      ]},
+      {t:'你收拾房间的时候，通常是什么画风？',o:[
+        {t:'大张旗鼓一次性清空所有东西',s:{p:3,w:1}},
+        {t:'按类别系统整理，每样东西归位',s:{c:3,e:1}},
+        {t:'边整理边翻出旧物回忆半天',s:{m:3, p:1}},
+        {t:'随缘整理，看不下去的时候再说',s:{e:3,w:1}}
+      ]},
+      {t:'面对"随便"这个词，你内心的真实反应是？',o:[
+        {t:'"那我决定了啊，走走走我们去吃火锅！"',s:{p:3,w:1}},
+        {t:'默默列出所有选项并分析最优解',s:{c:3,e:1}},
+        {t:'"随便是什么意思？那我选一个最意想不到的"',s:{m:3,p:1}},
+        {t:'"都可以，重要的是大家一起开心"',s:{w:3,e:1}}
+      ]},
+      {t:'你更喜欢什么样的旅行节奏？',o:[
+        {t:'行程排满，打卡所有想去的地方',s:{p:3,w:1}},
+        {t:'提前规划好大方向，留白随意逛',s:{c:2,e:2}},
+        {t:'没有计划，走到哪算哪',s:{m:3,p:1}},
+        {t:'找一个喜欢的地方慢慢待着',s:{e:3,c:1}}
+      ]},
+      {t:'如果早上可以完全按自己的节奏醒来，你的理想早晨是什么样的？',o:[
+        {t:'被阳光和计划叫醒，充满干劲地开始一天',s:{p:3,w:1}},
+        {t:'安安静静喝杯咖啡，发会呆再开始',s:{c:2,e:2}},
+        {t:'醒来先刷会手机看看今天有什么新鲜事',s:{m:2,p:2}},
+        {t:'慢慢做一顿早餐，享受不用赶时间的早晨',s:{e:3,w:1}}
+      ]},
+      {t:'你更想住在什么样的空间里？',o:[
+        {t:'热闹的市中心，楼下就有各种好玩的店',s:{p:3,w:1}},
+        {t:'安静的高层公寓，有大大的窗户和好视野',s:{c:3,e:1}},
+        {t:'有特色的老房子，每个角落都有故事',s:{m:3,c:1}},
+        {t:'带小院子或阳台的房子，可以养花晒太阳',s:{e:3,w:1}}
+      ]},
+      {t:'你走进一家从没去过的店，什么东西最先抓住你的眼睛？',o:[
+        {t:'店里热闹的氛围和店员的热情招呼',s:{p:3,w:1}},
+        {t:'商品的陈列方式和整体的设计感',s:{c:3,m:1}},
+        {t:'一些奇奇怪怪从来没见过的小玩意儿',s:{m:3,p:1}},
+        {t:'温暖的光线和舒服的气味',s:{e:3,w:1}}
+      ]}
+    ]
+  },
+  {
+    name:'内心地貌', label:'INNER WORLD', cls:'b1',
+    qs:[
+      {t:'夜深人静的时候，你内心的状态更像哪一种场景？',o:[
+        {t:'篝火晚会——温暖明亮，还有人在唱歌',s:{p:3,w:1}},
+        {t:'深湖——表面平静，底下有暗流在涌动',s:{c:3,m:1}},
+        {t:'星空——辽阔神秘，每一颗星星都是一个故事',s:{m:3,p:1}},
+        {t:'月光下的麦田——安静温柔，随风轻轻起伏',s:{e:3,w:1}}
+      ]},
+      {t:'当一首歌突然触动了你，你通常会怎么做？',o:[
+        {t:'立刻分享给朋友："你听这首！"',s:{p:3,w:1}},
+        {t:'单曲循环，沉浸在自己的世界里',s:{c:3,e:1}},
+        {t:'开始联想这首歌会出现在什么电影场景里',s:{m:3,p:1}},
+        {t:'停下来，什么都不做，让情绪自然流过',s:{e:3,c:1}}
+      ]},
+      {t:'如果把自己比作一种织物材质，你觉得最贴切的是？',o:[
+        {t:'灯芯绒——温暖复古，摸上去有故事感',s:{p:2,w:2}},
+        {t:'真丝——光滑细腻，有光泽但需要小心对待',s:{c:2,m:2}},
+        {t:'粗花呢——看似粗糙，内里紧密精致',s:{m:3,c:1}},
+        {t:'羊绒——柔软亲肤，贴着就很安心',s:{w:3,e:1}}
+      ]},
+      {t:'你觉得自己内心最深处是一片什么样的风景？',o:[
+        {t:'开满野花的山坡——阳光灿烂，风吹过来都是暖的',s:{p:3,w:1}},
+        {t:'被薄雾笼罩的森林——安静、神秘、藏着未知',s:{c:2,m:2}},
+        {t:'一片看不边的星空——无限辽阔，让人既敬畏又向往',s:{m:3,p:1}},
+        {t:'林间的小溪——清澈见底，不急不缓地向前流',s:{e:3,c:1}}
+      ]},
+      {t:'如果可以给自己的内心取一个名字，你会叫它什么？',o:[
+        {t:'"小火炉"——永远在温暖地燃烧',s:{p:3,w:1}},
+        {t:'"静思阁"——一个用来思考和沉淀的地方',s:{c:3,e:1}},
+        {t:'"奇境花园"——永远有让人意想不到的东西在生长',s:{m:3,p:1}},
+        {t:'"微风谷"——平和宁静，偶尔有风轻轻吹过',s:{e:3,w:1}}
+      ]},
+      {t:'你心里的"安全感"长什么样子？',o:[
+        {t:'被一群喜欢的人围着，吵吵闹闹但很安心',s:{p:3,w:1}},
+        {t:'在一个完全属于自己的空间里，没有人打扰',s:{c:3,e:1}},
+        {t:'知道不管发生什么，自己都有能力面对',s:{c:2,m:2}},
+        {t:'有一个随时可以回去的地方，有人在等你',s:{w:3,e:1}}
+      ]},
+      {t:'什么时刻让你觉得"此刻的我最真实"？',o:[
+        {t:'和好朋友笑到肚子疼的时候',s:{p:3,w:1}},
+        {t:'一个人安安静静什么都不想做的时候',s:{c:3,e:1}},
+        {t:'沉浸在自己热爱的事情里忘记时间的时候',s:{m:3,p:1}},
+        {t:'被某个美好瞬间打动，鼻子一酸的时候',s:{e:3,w:1}}
+      ]},
+      {t:'你更容易被什么样的故事打动？',o:[
+        {t:'热血追梦的故事——看的时候会攥紧拳头',s:{p:3,w:1}},
+        {t:'细腻克制的情感故事——后劲很大',s:{c:3,m:1}},
+        {t:'脑洞大开的奇幻故事——让你惊叹还能这样',s:{m:3,p:1}},
+        {t:'温暖治愈的日常故事——看完会觉得世界真好',s:{e:3,w:1}}
+      ]},
+      {t:'当你不开心的时候，哪一种安慰最有效？',o:[
+        {t:'带我去吃好吃的或者出去玩',s:{p:3,w:1}},
+        {t:'给我空间，不追问，等我自己好',s:{c:3,e:1}},
+        {t:'给我讲点有趣的事或者奇怪的知识',s:{m:2,p:2}},
+        {t:'什么都不说，就在旁边陪着我',s:{w:3,e:1}}
+      ]},
+      {t:'你觉得情绪像什么？',o:[
+        {t:'烟花——来的时候绚烂夺目，但很快消散',s:{p:4}},
+        {t:'潮汐——有涨有落，周而复始',s:{c:2,e:2}},
+        {t:'调色盘——混在一起的时候会出意想不到的颜色',s:{m:3,p:1}},
+        {t:'四季——不管多冷的冬天，春天总会来',s:{w:3,e:1}}
+      ]}
+    ]
+  },
+  {
+    name:'人格棱镜', label:'PERSONALITY', cls:'b2',
+    qs:[
+      {t:'朋友们会用下面哪个动物来形容你？',o:[
+        {t:'金毛——热情开朗对谁都摇尾巴',s:{p:3,w:1}},
+        {t:'猫头鹰——看起来严肃其实什么都看在眼里',s:{c:3,m:1}},
+        {t:'狐狸——聪明灵活总是有办法',s:{m:3,p:1}},
+        {t:'考拉——温和慢性子让人想保护',s:{e:3,w:1}}
+      ]},
+      {t:'你做决定的时候，心里的小剧场通常在演什么？',o:[
+        {t:'"不管了先冲再说！"',s:{p:4}},
+        {t:'列出所有方案的优缺点并打分',s:{c:3,e:1}},
+        {t:'"选一个看起来最有趣的……"',s:{m:3,p:1}},
+        {t:'"这个也可以那个也行，让别人选吧"',s:{e:3,w:1}}
+      ]},
+      {t:'你表达关心的方式更接近以下哪种？',o:[
+        {t:'直接说"我想你了"或者一个拥抱',s:{p:3,w:1}},
+        {t:'默默记住TA的喜好然后付诸行动',s:{c:3,e:1}},
+        {t:'给TA分享有趣的东西或者写一段话',s:{m:3,p:1}},
+        {t:'陪TA做TA想做的事，不打扰',s:{w:3,e:1}}
+      ]},
+      {t:'你觉得自己更像哪种天气系统？',o:[
+        {t:'盛夏的雷阵雨——来得猛烈去得也快',s:{p:3,w:1}},
+        {t:'连绵的梅雨季——表面平静，每天都在积累',s:{c:2,m:2}},
+        {t:'突然的龙卷风——让人意想不到',s:{m:3,p:1}},
+        {t:'和煦的春风——轻轻的暖暖的很舒服',s:{e:3,w:1}}
+      ]},
+      {t:'面对冲突的时候，你的第一反应是？',o:[
+        {t:'直接摊开说清楚，不想憋着',s:{p:3,w:1}},
+        {t:'先冷静一下，想好了再回应',s:{c:3,e:1}},
+        {t:'换个角度或者开个玩笑把气氛缓和',s:{m:2,p:2}},
+        {t:'有点不知所措，希望有人先破冰',s:{e:3,w:1}}
+      ]},
+      {t:'你的能量来源更多来自哪里？',o:[
+        {t:'和别人互动交流的时候',s:{p:3,w:1}},
+        {t:'独处充电的时候',s:{c:3,e:1}},
+        {t:'接触新鲜事物和灵感的时候',s:{m:3,p:1}},
+        {t:'在舒适熟悉的环境中放松的时候',s:{e:3,w:1}}
+      ]},
+      {t:'你觉得自己最大的矛盾点是什么？',o:[
+        {t:'想被关注又想保持神秘',s:{p:2,m:2}},
+        {t:'想随心所欲又追求完美',s:{c:2,m:2}},
+        {t:'想安定下来又渴望冒险',s:{p:2,e:2}},
+        {t:'想被理解又不想解释太多',s:{c:2,w:2}}
+      ]},
+      {t:'你更喜欢成为什么样的人？',o:[
+        {t:'被大家喜欢和记住的人',s:{p:3,w:1}},
+        {t:'被尊重和信任的人',s:{c:3,e:1}},
+        {t:'被觉得有趣和特别的人',s:{m:3,p:1}},
+        {t:'被觉得温暖和安心的人',s:{w:3,e:1}}
+      ]},
+      {t:'如果你是一种声音，你会是什么声音？',o:[
+        {t:'清脆的笑声——让人听了也想笑',s:{p:3,w:1}},
+        {t:'翻书页的沙沙声——安静而专注',s:{c:3,e:1}},
+        {t:'风铃的声音——清脆空灵捉摸不定',s:{m:3,p:1}},
+        {t:'冲泡咖啡时水流的声音——温暖治愈',s:{e:3,w:1}}
+      ]},
+      {t:'你希望自己在什么方面能更"大胆"一点？',o:[
+        {t:'表达自己的真实想法',s:{p:3,w:1}},
+        {t:'放下包袱去做想做的事',s:{c:2,m:2}},
+        {t:'尝试那些看起来疯狂的想法',s:{m:3,p:1}},
+        {t:'拒绝别人、保护自己的边界',s:{e:3,w:1}}
+      ]}
+    ]
+  },
+  {
+    name:'平行宇宙', label:'PARALLEL', cls:'b3',
+    qs:[
+      {t:'如果有一天你可以隐身，你最想做的事是？',o:[
+        {t:'偷偷去参加朋友的聚会看TA们聊什么',s:{p:3,w:1}},
+        {t:'去一个没人的地方待一整天',s:{c:3,e:1}},
+        {t:'到处探险进那些平时进不去的地方',s:{m:3,p:1}},
+        {t:'悄悄帮别人做一些小事然后看TA们的反应',s:{w:3,e:1}}
+      ]},
+      {t:'如果平行宇宙的你选择了完全相反的人生，你觉得TA现在在做什么？',o:[
+        {t:'成为了一个到处演出的街头艺人',s:{p:3,w:1}},
+        {t:'在深山里过着隐居的研究生活',s:{c:3,e:1}},
+        {t:'做着天马行空的职业比如梦境设计师',s:{m:3,p:1}},
+        {t:'开着一家温暖的小店每天和不同的人聊天',s:{w:3,e:1}}
+      ]},
+      {t:'如果你能创造一种新的颜色，你想给它取什么名字？',o:[
+        {t:'"心动橘"——看到就会觉得开心的颜色',s:{p:3,w:1}},
+        {t:'"沉思蓝"——让人想安静下来的颜色',s:{c:3,e:1}},
+        {t:'"幻想紫"——你觉得它存在但永远找不到',s:{m:3,p:1}},
+        {t:'"拥抱色"——像被温柔包裹的那种颜色',s:{w:3,e:1}}
+      ]},
+      {t:'如果世界上没有语言，你会用什么方式表达自己？',o:[
+        {t:'用行动和肢体语言表达',s:{p:3,w:1}},
+        {t:'用画画或者写字',s:{c:2,m:2}},
+        {t:'用音乐或者跳舞',s:{m:3,p:1}},
+        {t:'用眼神和微笑',s:{e:3,w:1}}
+      ]},
+      {t:'如果可以和一种动物对话，你最想知道什么？',o:[
+        {t:'"你觉得人类在你们眼里是什么样的？"',s:{p:3,w:1}},
+        {t:'"你们对这个世界有什么不一样的理解？"',s:{c:3,m:1}},
+        {t:'"你们有没有什么秘密是我们不知道的？"',s:{m:3,p:1}},
+        {t:'"你们过得好吗？开心吗？"',s:{e:3,w:1}}
+      ]},
+      {t:'如果让你给自己的人生配一首专属BGM，它会是？',o:[
+        {t:'节奏感强的欢快曲子',s:{p:3,w:1}},
+        {t:'安静舒缓的纯音乐',s:{c:3,e:1}},
+        {t:'有点迷幻氛围感的音乐',s:{m:3,p:1}},
+        {t:'温暖治愈的旋律',s:{e:3,w:1}}
+      ]},
+      {t:'如果有一天你醒来，发现自己变成了一个童话角色，你希望是？',o:[
+        {t:'小王子——自由旅行，遇见不同的人和星球',s:{p:3,w:1}},
+        {t:'爱丽丝——掉进兔子洞经历一场奇幻冒险',s:{m:3,p:1}},
+        {t:'森林里的精灵——守护一片不为人知的美好',s:{c:2,e:2}},
+        {t:'故事结尾说"从此过上幸福生活"的那个人',s:{w:3,e:1}}
+      ]},
+      {t:'如果可以把一个感觉装进瓶子送给别人，你会装什么？',o:[
+        {t:'第一次吃到好吃的东西时的那种幸福感',s:{p:3,w:1}},
+        {t:'解决一道难题之后的畅快感',s:{c:3,e:1}},
+        {t:'发现一个奇妙新事物时的心动感',s:{m:3,p:1}},
+        {t:'被温柔对待时的安心感',s:{w:3,e:1}}
+      ]},
+      {t:'如果你是一种味道，会是什么味道？',o:[
+        {t:'刚烤好的面包的香味——温暖幸福',s:{p:2,w:2}},
+        {t:'雨后青草和泥土的气息——清新干净',s:{c:2,e:2}},
+        {t:'旧书店里纸张和木头的味道——有故事感',s:{m:3,c:1}},
+        {t:'晒过太阳的被子那种味道——安心舒服',s:{e:3,w:1}}
+      ]},
+      {t:'如果让你用一个词定义你在这个世界的存在，你会选？',o:[
+        {t:'"热烈"——我存在过，我燃烧过',s:{p:4}},
+        {t:'"清醒"——我看透了很多事但依然选择温柔',s:{c:3,e:1}},
+        {t:'"有趣"——让这个世界不那么无聊了一点',s:{m:3,p:1}},
+        {t:'"温暖"——让靠近我的人都觉得被善待',s:{w:3,e:1}}
+      ]}
+    ]
+  }
+];
+
+// ==================== 12 RESULTS ====================
+const R = [
+  {name:'珊瑚橘',hex:'#E8855C',tag:'你像初夏的橘子汽水，清新又热烈',sk:'气氛点燃者——你能让任何沉闷的场合活过来',mt:'灵魂搭配 · 冰川银',
+   desc:'你有一种天然的感染力，和你相处的人总会不自觉地被你带动。你直率但不鲁莽，热情但不越界。你相信行动比等待更有用。你的热情不是喧闹的那种，而是让人感到温暖和安心的存在。',
+   quo:'你的颜色是太阳刚升起时的那一抹橘，不刺眼，但足够明亮。'},
+  {name:'玫瑰灰粉',hex:'#D890A0',tag:'温柔是你最有力的底色',sk:'深度共情者——总能察觉别人没说出口的情绪',mt:'灵魂搭配 · 薄荷绿',
+   desc:'你的内心柔软但并不脆弱。你懂得照顾别人的感受，也懂得保护自己的边界。你不喜欢冲突，但该说不的时候从不含糊。你的温柔不是软弱，而是经过思考之后的善意。',
+   quo:'你的颜色是玫瑰褪去锋芒之后的样子，依然美丽，但更懂得自处。'},
+  {name:'落日橙',hex:'#E8A060',tag:'你身上有一种安定人心的力量',sk:'定海神针——越混乱你越冷静',mt:'灵魂搭配 · 暮光紫',
+   desc:'你是一个让人感到踏实的人。做事有规划，做人有分寸，不轻易被外界带偏节奏。你喜欢把事情想清楚了再行动，但一旦决定了就会坚定地走下去。你身上那种不慌不忙的气质，让身边的人觉得安心。',
+   quo:'你的颜色是黄昏的天际线，稳稳地连接白昼与黑夜，不急不躁。'},
+  {name:'赤陶橙',hex:'#D4A06A',tag:'你有大地的温度也有天空的开阔',sk:'隐形支柱——平时低调关键时刻最靠得住',mt:'灵魂搭配 · 雾霭蓝',
+   desc:'你是一个既务实又有情怀的人。你相信脚踏实地，但也保留着对美好的向往。你在人群中不是最耀眼的那一个，但一定是最稳的那一个。你懂得珍惜日常的小确幸，也愿意为更大的目标默默努力。',
+   quo:'你的颜色是陶土经过火炼之后的色泽，朴实、坚韧、有温度。'},
+  {name:'琥珀金',hex:'#D4A050',tag:'你像被阳光浸泡过的琥珀，温暖通透',sk:'阳光制造机——再糟糕的日子你也能找到开心的事',mt:'灵魂搭配 · 深海蓝',
+   desc:'你有一种让周围人放松下来的魔力。你乐观但不盲目，真诚但不天真。你懂得生活中的苦，但你选择记住那些甜。和你相处就像在秋天的午后晒太阳——什么都不用做，光是待着就觉得很好了。',
+   quo:'你的颜色是时间沉淀下来的琥珀色，每一道纹路都是故事的痕迹。'},
+  {name:'晨曦金',hex:'#B8C868',tag:'你的存在本身就是一种治愈',sk:'美好发现者——总能在平凡日常里挖到宝藏',mt:'灵魂搭配 · 烟灰紫',
+   desc:'你身上有一种干净明亮的气质。你善于发现生活中细小的美好，也乐于分享给别人。你不刻意讨好谁，也不勉强自己融入不合适的圈子。你相信同频的人自然会互相吸引。',
+   quo:'你的颜色是清晨穿过叶子的光，不声张，但温暖了整个世界。'},
+  {name:'青茶绿',hex:'#88B878',tag:'你像一杯泡得刚刚好的茶，有回甘',sk:'生活美学家——再普通的日子也能过出滋味',mt:'灵魂搭配 · 玫瑰灰粉',
+   desc:'你是一个懂得生活的人。你不会为了工作透支自己，也不会为了社交消耗太多精力。你懂得什么时候该进什么时候该退。你享受独处的时光，但也不排斥热闹。和你相处越久，越能发现你的好。',
+   quo:'你的颜色是雨后的叶片，被洗去了尘埃，只剩下最干净的绿。'},
+  {name:'薄荷绿',hex:'#78B0A0',tag:'你有一种让人安静下来的能力',sk:'情绪稳压器——你在的地方就很peace',mt:'灵魂搭配 · 珊瑚橘',
+   desc:'你的气质里带着一种清冽的温柔。你不是那种大起大落的人，而是始终保持着一种平稳的节奏。你看问题透彻但不说破；你懂得很多但从不炫耀。在你身边人会不自觉地慢下来。',
+   quo:'你的颜色是夏日薄荷，清醒、凉爽、恰到好处。'},
+  {name:'冰川银',hex:'#7888B8',tag:'你的冷静是一种力量',sk:'危机处理专家——天塌下来你也能先想解决方案',mt:'灵魂搭配 · 琥珀金',
+   desc:'你是那种在混乱中依然能保持清醒的人。遇到问题时你第一时间想的是解决方案而不是抱怨。你情绪控制能力很强，不是没有情绪，而是你选择用理性去面对。你的关心都藏在行动里。',
+   quo:'你的颜色是冰川深处的银蓝，沉静、深邃、不可撼动。'},
+  {name:'雾霭蓝',hex:'#6878B0',tag:'你心里藏着一片安静的海',sk:'灵感捕手——你总能看到别人看不到的角度',mt:'灵魂搭配 · 赤陶橙',
+   desc:'你是一个内心世界很丰富的人。你不一定话多但你想的很多。你对人和事有自己的判断标准，不会轻易被外界左右。你喜欢深度对话胜过闲聊，喜欢独处胜过无效社交。',
+   quo:'你的颜色是远山在晨雾里的轮廓，看不真切，但格外动人。'},
+  {name:'暮光紫',hex:'#9890C8',tag:'你的灵魂里住着一个诗人',sk:'脑洞创造者——你总有一些让人惊喜的想法',mt:'灵魂搭配 · 落日橙',
+   desc:'你有一种天生的敏感和直觉。你总能察觉到别人忽略的细节。你有很强的创造力，无论文字、画面还是想法，总能用独特的方式表达。你的敏感不是缺陷，是天赐的礼物。',
+   quo:'你的颜色是暮色与夜色交界的那一缕紫，介于现实与幻想的边缘。'},
+  {name:'烟灰紫',hex:'#C080B8',tag:'你的优雅藏在每一个细节里',sk:'质感侦探——你对美和品质有天生的嗅觉',mt:'灵魂搭配 · 晨曦金',
+   desc:'你的审美和品味是与生俱来的。你不一定追求名牌，但你对好看有自己的标准。你注重生活的质感，哪怕是一杯咖啡一束花一首歌都会用心挑选。你不争不抢，但你值得最好的。',
+   quo:'你的颜色是烟雾缭绕中的紫色，若隐若现，却让人过目不忘。'}
+];
+
+const DIM_NM = ['热情','温暖','平和','冷静','神秘'];
+
+// ===== STATE =====
+let cur=0, sc={p:0,w:0,e:0,c:0,m:0}, sel=[];
+
+function sh(id){document.querySelectorAll('.sc').forEach(s=>s.classList.remove('active'));document.getElementById(id).classList.add('active');window.scrollTo(0,0)}
+function blk(i){return Math.floor(i/10)}
+function blkQ(i){return i%10+1}
+
+function st(){
+  cur=0;sc={p:0,w:0,e:0,c:0,m:0};sel=[];
+  document.body.className='b0';
+  sh('qz');rq();
+}
+
+function rq(){
+  const b=blk(cur),bi=BLOCKS[b],qn=blkQ(cur);
+  document.body.className=bi.cls;
+  document.getElementById('blkLabel').textContent=bi.label;
+  document.getElementById('blkName').textContent=bi.name+' · '+(b+1)+'/4';
+  document.getElementById('qn').textContent='第 '+qn+' 题';
+  document.getElementById('qt').textContent=bi.qs[qn-1].t;
+  document.getElementById('pt').textContent=(cur+1)+' / 40';
+  document.getElementById('pf').style.width=((cur+1)/40*100)+'%';
+  const el=document.getElementById('opts');el.innerHTML='';
+  bi.qs[qn-1].o.forEach((o,i)=>{
+    const d=document.createElement('div');
+    d.className='opt'+(sel[cur]===i?' selected':'');
+    d.textContent=o.t;d.onclick=()=>pi(i);el.appendChild(d);
+  });
+}
+
+function pi(i){
+  if(sel[cur]!==undefined)return;
+  sel[cur]=i;
+  document.querySelectorAll('.opt').forEach((el,j)=>el.classList.toggle('selected',j===i));
+  setTimeout(()=>{
+    const o=BLOCKS[blk(cur)].qs[blkQ(cur)-1].o[i];
+    for(const[k,v]of Object.entries(o.s))sc[k]=(sc[k]||0)+v;
+    cur++;
+    if(cur<40)rq();else sr();
+  },280);
+}
+
+function sr(){
+  sh('ldg');
+  setTimeout(()=>{
+    const r=gr();
+    document.body.className='';
+    sh('res');
+    document.getElementById('rn').textContent=r.name;
+    document.getElementById('rh').textContent=r.hex;
+    document.getElementById('rt').textContent=r.tag;
+    document.getElementById('rsk').innerHTML='<span>'+r.sk+'</span>';
+    document.getElementById('rmt').textContent=r.mt;
+    document.getElementById('rd').textContent=r.desc;
+    document.getElementById('rq').textContent=r.quo;
+    document.getElementById('mc').className='maincard card-bg-'+r.idx;
+    dr(r);
+    drawRadar(r);
+    drawFormula(r);
+  },1000);
+}
+
+function gr(){
+  const d=[sc.p||0,sc.w||0,sc.e||0,sc.c||0,sc.m||0];
+  const s=d.map((v,i)=>({v,i})).sort((a,b)=>b.v-a.v);
+  const t1=s[0].i,t2=s[1].i;
+  const mp={
+    '0_1':0,'0_4':1,'0_3':2,'0_2':3,'1_0':4,'1_2':5,
+    '2_3':6,'2_1':7,'3_2':8,'3_4':9,'4_3':10,'4_0':11,
+    '3_1':8,'4_1':9,'1_3':4,'1_4':4,'2_0':7,'2_4':6
+  };
+  let idx=mp[t1+'_'+t2];if(idx===undefined)idx=t1;
+  if(idx<0||idx>=R.length)idx=0;
+  return{...R[idx],idx};
+}
+
+// ===== RADAR CHART =====
+function drawRadar(r){
+  const c=document.getElementById('rcv');
+  const sz=Math.min(c.parentElement.clientWidth-20,150);
+  const dpr=window.devicePixelRatio||1;
+  c.width=sz*dpr;c.height=sz*dpr;
+  c.style.width=sz+'px';c.style.height=sz+'px';
+  const ctx=c.getContext('2d');
+  const cx=sz/2*dpr,cy=sz/2*dpr,R=sz*0.38*dpr;
+  ctx.scale(dpr,dpr);
+  const cx2=sz/2,cy2=sz/2,R2=sz*0.38;
+
+  const vals=[sc.p||0,sc.w||0,sc.e||0,sc.c||0,sc.m||0];
+  const mx=Math.max(...vals,20);
+  const nrm=vals.map(v=>v/mx);
+
+  const lbls=['热情','温暖','平和','冷静','神秘'];
+  const cols=['#e8855c','#d4a050','#88b878','#7888b8','#9890c8'];
+
+  // grid
+  ctx.strokeStyle='rgba(0,0,0,0.06)';
+  ctx.lineWidth=1;
+  for(let g=1;g<=3;g++){
+    const gr=R2*g/3;
+    ctx.beginPath();
+    for(let i=0;i<5;i++){
+      const a=-Math.PI/2+i*Math.PI*2/5;
+      const x=cx2+gr*Math.cos(a),y=cy2+gr*Math.sin(a);
+      i===0?ctx.moveTo(x,y):ctx.lineTo(x,y);
+    }
+    ctx.closePath();ctx.stroke();
+  }
+
+  // axes
+  for(let i=0;i<5;i++){
+    const a=-Math.PI/2+i*Math.PI*2/5;
+    ctx.beginPath();ctx.moveTo(cx2,cy2);
+    ctx.lineTo(cx2+R2*Math.cos(a),cy2+R2*Math.sin(a));
+    ctx.stroke();
+  }
+
+  // data
+  ctx.beginPath();
+  for(let i=0;i<5;i++){
+    const a=-Math.PI/2+i*Math.PI*2/5;
+    const v=nrm[i]*R2;
+    const x=cx2+v*Math.cos(a),y=cy2+v*Math.sin(a);
+    i===0?ctx.moveTo(x,y):ctx.lineTo(x,y);
+  }
+  ctx.closePath();
+  ctx.fillStyle='rgba(120,136,184,0.15)';
+  ctx.fill();
+  ctx.strokeStyle='rgba(120,136,184,0.5)';
+  ctx.lineWidth=2;
+  ctx.stroke();
+
+  // dots
+  for(let i=0;i<5;i++){
+    const a=-Math.PI/2+i*Math.PI*2/5;
+    const v=nrm[i]*R2;
+    const x=cx2+v*Math.cos(a),y=cy2+v*Math.sin(a);
+    ctx.beginPath();ctx.arc(x,y,4,0,Math.PI*2);
+    ctx.fillStyle=cols[i];ctx.fill();
+  }
+
+  // labels
+  ctx.textAlign='center';ctx.textBaseline='middle';
+  const lr=R2+14;
+  for(let i=0;i<5;i++){
+    const a=-Math.PI/2+i*Math.PI*2/5;
+    const x=cx2+lr*Math.cos(a),y=cy2+lr*Math.sin(a);
+    ctx.fillStyle='#888';ctx.font='10px system-ui,sans-serif';
+    ctx.fillText(lbls[i],x,y);
+  }
+}
+
+// ===== FORMULA =====
+function drawFormula(r){
+  const d=['p','w','e','c','m'];
+  const total=Math.max((sc.p||0)+(sc.w||0)+(sc.e||0)+(sc.c||0)+(sc.m||0),1);
+  const pcts=d.map(k=>Math.round(((sc[k]||0)/total)*100));
+  const cols=['bc0','bc1','bc2','bc3','bc4'];
+  const el=document.getElementById('fbar');el.innerHTML='';
+  d.forEach((k,i)=>{
+    if(pcts[i]<5)return;
+    const r=document.createElement('div');r.className='frow';
+    r.innerHTML='<span class="flbl">'+DIM_NM[i]+'</span><div class="fbarwrap"><div class="fbarfill '+cols[i]+'" style="width:'+pcts[i]+'%"></div></div><span class="fpct">'+pcts[i]+'%</span>';
+    el.appendChild(r);
+  });
+}
+
+// ===== CANVAS CARD (portrait, HiDPI) =====
+function dr(r){
+  const c=document.getElementById('cv');
+  const dpr=window.devicePixelRatio||1;
+  const W=660,H=1000;
+  c.width=W*dpr;c.height=H*dpr;
+  c.style.width=W+'px';c.style.height=H+'px';
+  const ctx=c.getContext('2d');
+  ctx.scale(dpr,dpr);
+  const F='"PingFang SC","Noto Sans SC",system-ui,sans-serif';
+  const c1=hx(r.hex);
+  const g=ctx.createLinearGradient(20,20,W,H);
+  g.addColorStop(0,`rgb(${Math.max(0,c1.r-55)},${Math.max(0,c1.g-38)},${Math.max(0,c1.b-28)})`);
+  g.addColorStop(0.5,`rgb(${Math.max(0,c1.r-12)},${Math.max(0,c1.g-6)},${Math.max(0,c1.b)})`);
+  g.addColorStop(1,`rgb(${Math.min(255,c1.r+15)},${Math.min(255,c1.g+10)},${Math.min(255,c1.b+5)})`);
+  ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+
+  // subtle dark overlay for overall text readability
+  const ov=ctx.createRadialGradient(W/2,H*0.4,100,W/2,H*0.4,600);
+  ov.addColorStop(0,'rgba(0,0,0,0)');
+  ov.addColorStop(1,'rgba(0,0,0,0.12)');
+  ctx.fillStyle=ov;ctx.fillRect(0,0,W,H);
+
+  // decorative circles
+  ctx.globalAlpha=0.04;ctx.fillStyle='#fff';
+  ctx.beginPath();ctx.arc(W-80,-60,360,0,Math.PI*2);ctx.fill();
+  ctx.beginPath();ctx.arc(-70,H+50,320,0,Math.PI*2);ctx.fill();
+  ctx.globalAlpha=0.05;
+  ctx.beginPath();ctx.arc(55,50,10,0,Math.PI*2);ctx.fill();
+  ctx.beginPath();ctx.arc(W-55,70,6,0,Math.PI*2);ctx.fill();
+  ctx.beginPath();ctx.arc(75,H-100,8,0,Math.PI*2);ctx.fill();
+  ctx.beginPath();ctx.arc(W-85,H-70,5,0,Math.PI*2);ctx.fill();
+  ctx.globalAlpha=1;
+
+  // border
+  ctx.strokeStyle='rgba(255,255,255,0.06)';ctx.lineWidth=1;
+  ctx.roundRect?ctx.roundRect(10,10,W-20,H-20,16):ctx.rect(10,10,W-20,H-20);ctx.stroke();
+  ctx.fillStyle='rgba(255,255,255,0.12)';
+  for(let x of[22,W-22])for(let y of[22,H-22]){
+    ctx.save();ctx.translate(x,y);ctx.rotate(Math.PI/4);
+    ctx.fillRect(-5,-5,10,10);ctx.restore();
+  }
+
+  // ===== HEADER =====
+  const cno=((sc.p||0)*7+(sc.w||0)*13+(sc.e||0)*5+(sc.c||0)*11+(sc.m||0)*3)%8999+1000;
+  ctx.save();
+  ctx.shadowColor='rgba(0,0,0,0.2)';ctx.shadowBlur=6;
+  ctx.fillStyle='rgba(255,255,255,0.45)';ctx.font='14px '+F;ctx.textAlign='left';
+  ctx.fillText('✦ 你的灵魂档案',24,38);
+  ctx.fillStyle='rgba(255,255,255,0.35)';ctx.font='14px '+F;ctx.textAlign='right';
+  ctx.fillText('NO. '+cno,W-24,38);
+  ctx.restore();
+  ctx.strokeStyle='rgba(255,255,255,0.06)';ctx.lineWidth=1;
+  ctx.beginPath();ctx.moveTo(24,50);ctx.lineTo(W-24,50);ctx.stroke();
+
+  // ===== COLOR NAME - HUGE & SHARP =====
+  ctx.textAlign='center';
+  ctx.save();
+  ctx.shadowColor='rgba(0,0,0,0.3)';ctx.shadowBlur=24;
+  ctx.fillStyle='#fff';ctx.font='bold 80px '+F;
+  ctx.fillText(r.name,W/2,155);
+  ctx.restore();
+
+  // hex code
+  ctx.save();
+  ctx.shadowColor='rgba(0,0,0,0.2)';ctx.shadowBlur=8;
+  ctx.fillStyle='rgba(255,255,255,0.65)';ctx.font='17px "SF Mono",monospace';
+  ctx.fillText(r.hex,W/2,200);
+  ctx.restore();
+
+  // tagline - prominent
+  ctx.save();
+  ctx.shadowColor='rgba(0,0,0,0.2)';ctx.shadowBlur=8;
+  ctx.fillStyle='#fff';ctx.font='22px '+F;
+  ctx.fillText(r.tag,W/2,258);
+  ctx.restore();
+
+  // divider
+  ctx.strokeStyle='rgba(255,255,255,0.07)';ctx.lineWidth=1;
+  ctx.beginPath();ctx.moveTo(W/2-145,290);ctx.lineTo(W/2+145,290);ctx.stroke();
+
+  // ===== ENERGY PANEL =====
+  const px=30,py=316,pw=600,ph=268;
+  ctx.fillStyle='rgba(255,255,255,0.06)';
+  ctx.beginPath();
+  ctx.moveTo(px+12,py);ctx.lineTo(px+pw-12,py);
+  ctx.quadraticCurveTo(px+pw,py,px+pw,py+12);
+  ctx.lineTo(px+pw,py+ph-12);
+  ctx.quadraticCurveTo(px+pw,py+ph,px+pw-12,py+ph);
+  ctx.lineTo(px+12,py+ph);
+  ctx.quadraticCurveTo(px,py+ph,px,py+ph-12);
+  ctx.lineTo(px,py+12);
+  ctx.quadraticCurveTo(px,py,px+12,py);
+  ctx.closePath();ctx.fill();
+
+  ctx.save();
+  ctx.shadowColor='rgba(0,0,0,0.15)';ctx.shadowBlur=6;
+  ctx.fillStyle='rgba(255,255,255,0.5)';ctx.font='14px '+F;ctx.textAlign='center';
+  ctx.fillText('能量分布',W/2,py+26);
+  ctx.restore();
+
+  // ===== RADAR CHART =====
+  const radarCX=190,radarCY=455,radarR=110;
+  const dimLbls=['热情','温暖','平和','冷静','神秘'];
+  const cols=['rgb(255,180,150)','rgb(255,210,140)','rgb(160,210,160)','rgb(150,180,220)','rgb(200,180,230)'];
+  const dimVals=[sc.p||0,sc.w||0,sc.e||0,sc.c||0,sc.m||0];
+  const dimMax=Math.max(...dimVals,1);
+  const nrm=dimVals.map(v=>v/dimMax);
+
+  ctx.strokeStyle='rgba(255,255,255,0.08)';ctx.lineWidth=1;
+  for(let g=1;g<=3;g++){
+    const gr=radarR*g/3;ctx.beginPath();
+    for(let i=0;i<5;i++){
+      const a=-Math.PI/2+i*Math.PI*2/5;
+      const x=radarCX+gr*Math.cos(a),y=radarCY+gr*Math.sin(a);
+      i===0?ctx.moveTo(x,y):ctx.lineTo(x,y);
+    }
+    ctx.closePath();ctx.stroke();
+  }
+  for(let i=0;i<5;i++){
+    const a=-Math.PI/2+i*Math.PI*2/5;
+    ctx.beginPath();ctx.moveTo(radarCX,radarCY);
+    ctx.lineTo(radarCX+radarR*Math.cos(a),radarCY+radarR*Math.sin(a));
+    ctx.stroke();
+  }
+  ctx.beginPath();
+  for(let i=0;i<5;i++){
+    const a=-Math.PI/2+i*Math.PI*2/5;
+    const v=nrm[i]*radarR;
+    const x=radarCX+v*Math.cos(a),y=radarCY+v*Math.sin(a);
+    i===0?ctx.moveTo(x,y):ctx.lineTo(x,y);
+  }
+  ctx.closePath();
+  ctx.fillStyle='rgba(255,255,255,0.12)';ctx.fill();
+  ctx.strokeStyle='rgba(255,255,255,0.25)';ctx.lineWidth=2;ctx.stroke();
+  for(let i=0;i<5;i++){
+    const a=-Math.PI/2+i*Math.PI*2/5;
+    const v=nrm[i]*radarR;
+    const x=radarCX+v*Math.cos(a),y=radarCY+v*Math.sin(a);
+    ctx.beginPath();ctx.arc(x,y,5,0,Math.PI*2);
+    ctx.fillStyle=cols[i];ctx.fill();
+  }
+  const lr=radarR+20;
+  ctx.save();
+  ctx.shadowColor='rgba(0,0,0,0.15)';ctx.shadowBlur=4;
+  ctx.font='11px '+F;ctx.fillStyle='rgba(255,255,255,0.55)';
+  for(let i=0;i<5;i++){
+    const a=-Math.PI/2+i*Math.PI*2/5;
+    const x=radarCX+lr*Math.cos(a),y=radarCY+lr*Math.sin(a);
+    ctx.fillText(dimLbls[i],x,y);
+  }
+  ctx.restore();
+
+  // ===== ENERGY BARS =====
+  const barX=330,barY=342;
+  dimVals.forEach((v,i)=>{
+    const y=barY+i*45;
+    // label with shadow
+    ctx.save();
+    ctx.shadowColor='rgba(0,0,0,0.15)';ctx.shadowBlur=5;
+    ctx.fillStyle='rgba(255,255,255,0.75)';ctx.font='16px '+F;ctx.textAlign='left';
+    ctx.fillText(dimLbls[i],barX,y+5);
+    ctx.restore();
+    // bar (no shadow)
+    const bw=Math.max(2,(v/dimMax)*190);
+    ctx.fillStyle=cols[i];ctx.globalAlpha=0.75;
+    ctx.beginPath();ctx.roundRect?ctx.roundRect(barX+52,y-2,bw,26,13):ctx.rect(barX+52,y-2,bw,26);ctx.fill();
+    ctx.globalAlpha=1;
+    // value with shadow
+    ctx.save();
+    ctx.shadowColor='rgba(0,0,0,0.15)';ctx.shadowBlur=4;
+    ctx.fillStyle='rgba(255,255,255,0.65)';ctx.font='15px monospace';ctx.textAlign='left';
+    ctx.fillText(v,barX+52+Math.max(bw,20)+8,y+5);
+    ctx.restore();
+  });
+
+  // ===== HIDDEN SKILL =====
+  ctx.textAlign='left';
+  ctx.save();
+  ctx.shadowColor='rgba(0,0,0,0.15)';ctx.shadowBlur=5;
+  ctx.fillStyle='rgba(255,255,255,0.5)';ctx.font='14px '+F;
+  ctx.fillText('✦ 隐藏天赋',30,632);
+  ctx.restore();
+  ctx.fillStyle='rgba(255,255,255,0.08)';
+  ctx.beginPath();ctx.moveTo(30,646);ctx.lineTo(630,646);
+  ctx.quadraticCurveTo(634,662,630,678);
+  ctx.lineTo(30,678);
+  ctx.quadraticCurveTo(26,662,30,646);
+  ctx.closePath();ctx.fill();
+  ctx.save();
+  ctx.shadowColor='rgba(0,0,0,0.15)';ctx.shadowBlur=5;
+  ctx.fillStyle='rgba(255,255,255,0.85)';ctx.font='15px '+F;
+  ctx.fillText(r.sk||'',40,666);
+  ctx.restore();
+
+  // ===== SOULMATE =====
+  ctx.save();
+  ctx.shadowColor='rgba(0,0,0,0.15)';ctx.shadowBlur=5;
+  ctx.fillStyle='rgba(255,255,255,0.5)';ctx.font='14px '+F;
+  ctx.fillText('灵魂搭配',30,732);
+  ctx.restore();
+  const smt=r.mt||'';
+  ctx.save();
+  ctx.shadowColor='rgba(0,0,0,0.15)';ctx.shadowBlur=6;
+  ctx.fillStyle='rgba(255,255,255,0.75)';ctx.font='18px '+F;
+  const smtw=ctx.measureText(smt).width;
+  ctx.fillText(smt,30,764);
+  ctx.restore();
+  const smName=smt.replace('灵魂搭配 · ','');
+  const smR2=R.find(x=>x.name===smName);
+  if(smR2){
+    const smc=hx(smR2.hex);
+    ctx.beginPath();ctx.arc(30+smtw+18,752,9,0,Math.PI*2);
+    ctx.fillStyle=`rgb(${smc.r},${smc.g},${smc.b})`;ctx.fill();
+    ctx.strokeStyle='rgba(255,255,255,0.2)';ctx.lineWidth=1;ctx.stroke();
+  }
+
+  // ===== QUOTE =====
+  ctx.save();
+  ctx.shadowColor='rgba(0,0,0,0.15)';ctx.shadowBlur=5;
+  ctx.fillStyle='rgba(255,255,255,0.25)';ctx.font='15px '+F;ctx.textAlign='center';
+  const qt=r.quo||'';
+  ctx.fillText('" '+qt+' "',W/2,862);
+  ctx.restore();
+
+  // ===== FOOTER =====
+  ctx.strokeStyle='rgba(255,255,255,0.05)';ctx.lineWidth=1;
+  ctx.beginPath();ctx.moveTo(W/2-100,925);ctx.lineTo(W/2+100,925);ctx.stroke();
+  ctx.save();
+  ctx.shadowColor='rgba(0,0,0,0.1)';ctx.shadowBlur=4;
+  ctx.fillStyle='rgba(255,255,255,0.3)';ctx.font='13px '+F;ctx.textAlign='center';
+  ctx.fillText('灵魂颜色测试',W/2,958);
+  ctx.restore();
+}
+
+function hx(h){const x=/^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(h);return x?{r:parseInt(x[1],16),g:parseInt(x[2],16),b:parseInt(x[3],16)}:{r:200,g:180,b:200}}
+
+function sv(){
+  var c=document.getElementById('cv');
+  document.getElementById('moImg').src=c.toDataURL('image/png');
+  document.getElementById('mo').classList.add('active');
+  if('ontouchstart'in window||navigator.maxTouchPoints>0){
+    document.getElementById('moH').style.display='block';
+  }else{
+    document.getElementById('moH').style.display='none';
+  }
+}
+function dlC(){
+  var c=document.getElementById('cv');
+  var a=document.createElement('a');a.download='灵魂颜色.png';a.href=c.toDataURL('image/png');a.click();
+}
+function clMo(){
+  document.getElementById('mo').classList.remove('active');
+}
+function rst(){
+  document.getElementById('mo').classList.remove('active');
+  document.body.className='';sh('ld');
+}
+</script>
+</body>
+</html>
